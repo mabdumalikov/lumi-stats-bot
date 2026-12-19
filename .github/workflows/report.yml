@@ -1,0 +1,40 @@
+name: Channel report
+
+on:
+  schedule:
+    # 09:00, 15:00 and 21:00 in Tashkent (UTC+5). GitHub may start these a few minutes late.
+    - cron: "0 4 * * *"
+    - cron: "0 10 * * *"
+    - cron: "0 16 * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: report
+  cancel-in-progress: false
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q httpx
+      - name: Send report to Telegram
+        env:
+          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+          OWNER_CHAT_ID: ${{ secrets.OWNER_CHAT_ID }}
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+        run: python report.py
+      - name: Save numbers for the next report
+        run: |
+          git config user.name "lumi-report-bot"
+          git config user.email "lumi-report-bot@users.noreply.github.com"
+          git add data/last_report.json
+          git commit -m "Save report numbers" || echo "Nothing to save"
+          git push
