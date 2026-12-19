@@ -1,0 +1,14 @@
+[Unit]
+Description=Lumi stats Telegram bot
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=ubuntu
+WorkingDirectory=/home/ubuntu/lumi-stats-bot
+ExecStart=/home/ubuntu/lumi-stats-bot/venv/bin/python stats_bot.py
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
