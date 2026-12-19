@@ -1,0 +1,6 @@
+.env
+stats.json
+state.json
+venv/
+__pycache__/
+profile.jpg
